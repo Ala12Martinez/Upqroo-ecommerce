@@ -119,42 +119,42 @@ const ProductList = () => {
           description: 'Taza negra que revela el diseño con agua caliente. Perfecta para sorprender en cada sorbo.',
           price: 55,
           stock: 30,
-          imageUrl: 'https://via.placeholder.com/400x300/1F2937/FFFFFF?text=Taza+Mágica+UPQROO'
+          imageUrl: 'https://res.cloudinary.com/dozpkqn52/image/upload/v1751987801/taza_sxdtk9.jpg'
         },
         {
           name: 'Playera DryFit Premium',
           description: 'Playera deportiva de alta calidad con logo bordado. Tecnología que absorbe la humedad.',
           price: 150,
           stock: 25,
-          imageUrl: 'https://via.placeholder.com/400x300/3B82F6/FFFFFF?text=Playera+DryFit'
+          imageUrl: 'https://res.cloudinary.com/dozpkqn52/image/upload/v1751987803/playera_g9bbte.jpg'
         },
         {
           name: 'Gorra UPQROO Oficial',
           description: 'Gorra oficial con bordado de alta calidad. Diseño moderno y cómodo para uso diario.',
           price: 90,
           stock: 40,
-          imageUrl: 'https://via.placeholder.com/400x300/10B981/FFFFFF?text=Gorra+UPQROO'
+          imageUrl: 'https://res.cloudinary.com/dozpkqn52/image/upload/v1751987801/gorra_yvxyls.jpg'
         },
         {
           name: 'Sudadera Premium',
-          description: 'Sudadera con capucha, material suave y diseño exclusivo UPQROO.',
+          description: 'Sudadera con capucha, material suave y diseño exclusivo.',
           price: 280,
           stock: 15,
-          imageUrl: 'https://via.placeholder.com/400x300/8B5CF6/FFFFFF?text=Sudadera+Premium'
+          imageUrl: 'https://res.cloudinary.com/dozpkqn52/image/upload/v1751987801/sudadera_utycbl.jpg'
         },
         {
           name: 'Termo Inteligente',
           description: 'Termo con indicador de temperatura. Mantiene bebidas calientes por 12 horas.',
           price: 120,
           stock: 20,
-          imageUrl: 'https://via.placeholder.com/400x300/EF4444/FFFFFF?text=Termo+Inteligente'
+          imageUrl: 'https://res.cloudinary.com/dozpkqn52/image/upload/v1751987801/termo_yc6jpc.png'
         },
         {
           name: 'Mochila Ejecutiva',
-          description: 'Mochila resistente al agua con compartimento para laptop y logo UPQROO.',
+          description: 'Mochila resistente al agua con compartimento para laptop.',
           price: 350,
           stock: 12,
-          imageUrl: 'https://via.placeholder.com/400x300/F59E0B/FFFFFF?text=Mochila+Ejecutiva'
+          imageUrl: 'https://res.cloudinary.com/dozpkqn52/image/upload/v1751987801/mochila_ah9wre.jpg'
         }
       ];
 

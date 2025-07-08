@@ -7,7 +7,7 @@ const ExcelJS = require('exceljs');
 // @access  Private
 const getUserCart = async (req, res) => {
   try {
-    const cart = await Cart.findOne({ userId: req.user }).populate('items.productId', 'name price'); // Popula para obtener info del producto, aunque ya guardamos nombre y precio.
+    const cart = await Cart.findOne({ userId: req.user }).populate('items.productId', 'name price imageUrl'); // Popula para obtener info del producto, aunque ya guardamos nombre y precio.
     if (!cart) {
       return res.status(200).json({ items: [] }); // Devuelve un carrito vacío si no existe
     }

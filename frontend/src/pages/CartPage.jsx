@@ -1,7 +1,7 @@
 // src/pages/CartPage.jsx
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import API from '../config/api';           // ← ruta corregida
+import API from '../config/api';           
 import * as XLSX from 'xlsx';
 
 const CartPage = () => {
@@ -155,7 +155,7 @@ const CartPage = () => {
             {cartItems.map(item => (
               <div key={item.productId._id} className="flex items-center p-6 border-b last:border-b-0">
                 <img
-                  src={item.productId.imageUrl || 'https://via.placeholder.com/100'}
+                  src={item.productId?.imageUrl ||item.imageUrl ||'https://via.placeholder.com/100'}
                   alt={item.name}
                   className="w-20 h-20 object-cover rounded-lg mr-4"
                 />

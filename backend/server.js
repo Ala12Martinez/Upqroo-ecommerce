@@ -1,11 +1,12 @@
 const express = require('express');
 const dotenv = require('dotenv').config();
-const connectDB = require('./config/db'); // <--- ESTA ES LA LÍNEA 7
+const connectDB = require('./config/db'); 
 const authRoutes = require('./routes/auth');
 const productRoutes = require('./routes/products');
 const cartRoutes = require('./routes/cart');
 const cors = require('cors');
 const passport = require('passport');
+const uploadRoutes  = require('./routes/upload');   // 🆕
 
 // Conectar a la base de datos
 connectDB();
@@ -30,6 +31,7 @@ require('./routes/auth'); // Esto ejecutará la configuración de Passport
 app.use('/api/auth', authRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/cart', cartRoutes);
+app.use('/api/upload',   uploadRoutes);       
 
 
 // Mensaje de bienvenida
