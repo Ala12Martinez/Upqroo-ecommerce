@@ -9,12 +9,13 @@ const ProductForm = () => {
   const [price, setPrice]         = useState('');
   const [stock, setStock]         = useState('');
   const [imageUrl, setImageUrl]   = useState('');
+  const [videoUrl, setVideoUrl]   = useState('');   // 🆕 campo vídeo
   const [uploading, setUploading] = useState(false);
   const [message, setMessage]     = useState('');
 
-  const navigate = useNavigate();
-  const { id }   = useParams();           
-  const isEditing = Boolean(id);
+  const navigate    = useNavigate();
+  const { id }      = useParams();
+  const isEditing   = Boolean(id);
 
   /* ---------- Cargar producto al editar ---------- */
   useEffect(() => {
@@ -27,6 +28,7 @@ const ProductForm = () => {
           setPrice(data.price);
           setStock(data.stock);
           setImageUrl(data.imageUrl);
+          setVideoUrl(data.videoUrl || '');
         } catch (err) {
           setMessage('Error al cargar el producto.');
           navigate('/products');
@@ -35,8 +37,8 @@ const ProductForm = () => {
     }
   }, [id, isEditing, navigate]);
 
-  /* ---------- Subida a Cloudinary ---------- */
-  const handleImageUpload = async (e) => {
+  /* ---------- Subida de imagen a Cloudinary ---------- */
+  const handleImageUpload = async e => {
     const file = e.target.files[0];
     if (!file) return;
     setUploading(true);
@@ -47,39 +49,40 @@ const ProductForm = () => {
       const { data } = await API.post('/upload', formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
-          Authorization: `Bearer ${localStorage.getItem('token') || ''}`, // quítalo si /upload es pública
+          Authorization: `Bearer ${localStorage.getItem('token') || ''}`,
         },
       });
 
-      setImageUrl(data.url);   // URL pública de Cloudinary
+      setImageUrl(data.url);
     } catch (err) {
       alert('Error al subir la imagen');
-      console.error(err);
     } finally {
       setUploading(false);
     }
   };
 
-  /* ---------- Guardar producto ---------- */
-  const handleSubmit = async (e) => {
+  /* ---------- Guardar ---------- */
+  const handleSubmit = async e => {
     e.preventDefault();
     setMessage('');
-    const productData = {
+
+    const body = {
       name,
       description,
       price: parseFloat(price),
       stock: parseInt(stock),
       imageUrl,
+      videoUrl,                // 🆕 enviar vídeo
     };
 
     try {
       if (isEditing) {
-        await API.put(`/products/${id}`, productData, {
+        await API.put(`/products/${id}`, body, {
           headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
         });
         setMessage('Producto actualizado exitosamente!');
       } else {
-        await API.post('/products', productData, {
+        await API.post('/products', body, {
           headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
         });
         setMessage('Producto creado exitosamente!');
@@ -106,87 +109,79 @@ const ProductForm = () => {
         </p>
       )}
 
-      <form
-        onSubmit={handleSubmit}
-        className="bg-white p-6 rounded-lg shadow-md space-y-4"
-      >
+      <form onSubmit={handleSubmit} className="bg-white p-6 rounded-lg shadow-md space-y-4">
         {/* Nombre */}
         <div>
-          <label className="block text-gray-700 font-bold mb-2">
-            Nombre del Producto:
-          </label>
+          <label className="block font-bold mb-1">Nombre del Producto:</label>
           <input
-            type="text"
-            className="shadow appearance-none border rounded w-full py-2 px-3"
+            className="border rounded w-full p-2"
             value={name}
-            onChange={(e) => setName(e.target.value)}
+            onChange={e => setName(e.target.value)}
             required
           />
         </div>
 
         {/* Descripción */}
         <div>
-          <label className="block text-gray-700 font-bold mb-2">
-            Descripción:
-          </label>
+          <label className="block font-bold mb-1">Descripción:</label>
           <textarea
-            className="shadow appearance-none border rounded w-full py-2 px-3"
+            className="border rounded w-full p-2"
+            rows="3"
             value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            rows="4"
-            required
-          ></textarea>
-        </div>
-
-        {/* Precio */}
-        <div>
-          <label className="block text-gray-700 font-bold mb-2">Precio:</label>
-          <input
-            type="number"
-            step="0.01"
-            className="shadow appearance-none border rounded w-full py-2 px-3"
-            value={price}
-            onChange={(e) => setPrice(e.target.value)}
+            onChange={e => setDescription(e.target.value)}
             required
           />
         </div>
 
-        {/* Stock */}
-        <div>
-          <label className="block text-gray-700 font-bold mb-2">Stock:</label>
-          <input
-            type="number"
-            className="shadow appearance-none border rounded w-full py-2 px-3"
-            value={stock}
-            onChange={(e) => setStock(e.target.value)}
-            required
-          />
+        {/* Precio y Stock */}
+        <div className="flex gap-4">
+          <div className="flex-1">
+            <label className="block font-bold mb-1">Precio:</label>
+            <input
+              type="number"
+              step="0.01"
+              className="border rounded w-full p-2"
+              value={price}
+              onChange={e => setPrice(e.target.value)}
+              required
+            />
+          </div>
+          <div className="flex-1">
+            <label className="block font-bold mb-1">Stock:</label>
+            <input
+              type="number"
+              className="border rounded w-full p-2"
+              value={stock}
+              onChange={e => setStock(e.target.value)}
+              required
+            />
+          </div>
         </div>
 
         {/* Imagen */}
         <div>
-          <label className="block text-gray-700 font-bold mb-2">
-            Imagen:
-          </label>
-          <input
-            type="file"
-            accept="image/*"
-            onChange={handleImageUpload}
-            className="mb-2"
-          />
+          <label className="block font-bold mb-1">Imagen:</label>
+          <input type="file" accept="image/*" onChange={handleImageUpload} />
           {uploading && <p className="text-sm text-blue-500">Subiendo...</p>}
-          {imageUrl && (
-            <img
-              src={imageUrl}
-              alt="preview"
-              className="h-32 object-cover rounded-lg mt-2"
-            />
-          )}
+          {imageUrl && <img src={imageUrl} alt="preview" className="h-32 mt-2 rounded" />}
         </div>
 
+        {/* 🆕 Vídeo */}
+        <div>
+          <label className="block font-bold mb-1">Enlace de vídeo (opcional):</label>
+          <input
+            type="text"
+            className="border rounded w-full p-2"
+            placeholder="https://res.cloudinary.com/.../video.mp4"
+            value={videoUrl}
+            onChange={e => setVideoUrl(e.target.value)}
+          />
+        </div>
+
+        {/* Submit */}
         <button
           type="submit"
-          className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
+          className="bg-blue-600 hover:bg-blue-700 text-white font-bold w-full py-2 rounded"
           disabled={uploading}
         >
           {isEditing ? 'Actualizar Producto' : 'Crear Producto'}

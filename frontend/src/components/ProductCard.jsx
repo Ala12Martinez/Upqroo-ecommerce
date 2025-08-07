@@ -1,58 +1,56 @@
-import React from 'react';
-import API from '../config/api';
-import { useAuth } from '../context/AuthContext';
+// frontend/src/components/ProductCard.jsx
+import React, { useState } from 'react';
 
-const ProductCard = ({ product, onAddToCart, onEdit, onDelete, showAdminButtons }) => {
-  const { isAuthenticated } = useAuth();
+const ProductCard = ({ product, onAddToCart, onEdit, onDelete, showAdminButtons = false }) => {
+  const [showVideo, setShowVideo] = useState(false);
 
-  const handleAddToCart = async () => {
-    if (!isAuthenticated) {
-      alert('Necesitas iniciar sesión para añadir productos al carrito.');
-      return;
-    }
-    try {
-      await API.post('/cart', { productId: product._id, quantity: 1 }, {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem('token')}`
-        }
-      });
-      alert('Producto añadido al carrito!');
-      if (onAddToCart) {
-        onAddToCart(product);
-      }
-    } catch (error) {
-      console.error('Error adding to cart:', error.response?.data?.message || error.message);
-      alert('Error al añadir producto al carrito: ' + (error.response?.data?.message || 'Hubo un error.'));
-    }
-  };
+  /* ───────────────── Miniatura: usa imageUrl; si hay video, clic lo muestra */
+  const thumb = product.imageUrl || 'https://via.placeholder.com/300x200?text=Sin+imagen';
 
   return (
-    <div className="border p-4 rounded-lg shadow-md flex flex-col justify-between">
-      <div>
-        <img src={product.imageUrl} alt={product.name} className="w-full h-48 object-cover rounded-md mb-4" />
-        <h3 className="text-xl font-semibold mb-2">{product.name}</h3>
-        <p className="text-gray-600 mb-2">{product.description}</p>
-        <p className="text-lg font-bold mb-4">${product.price.toFixed(2)}</p>
-        <p className="text-sm text-gray-500">Stock: {product.stock}</p>
-      </div>
-      <div className="mt-4">
+    <div className="bg-black rounded-lg shadow p-4 flex flex-col h-full">
+      {/* Imagen o vídeo */}
+      {showVideo && product.videoUrl ? (
+        <video
+          src={product.videoUrl}
+          controls
+          autoPlay
+          className="w-full h-48 object-cover rounded"
+          onEnded={() => setShowVideo(false)}
+        />
+      ) : (
+        <img
+          src={thumb}
+          alt={product.name}
+          className={`w-full h-48 object-cover rounded ${product.videoUrl ? 'cursor-pointer' : ''}`}
+          onClick={() => product.videoUrl && setShowVideo(true)}
+        />
+      )}
+
+      {/* Info básica */}
+      <h3 className="mt-3 font-semibold text-white text-lg flex-1">{product.name}</h3>
+      <p className="text-white mb-2">${product.price}</p>
+
+      {/* Botones */}
+      <div className="mt-auto space-y-2">
         <button
-          onClick={handleAddToCart}
-          className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded w-full"
+          onClick={() => onAddToCart(product)}
+          className="w-full bg-blue-600 hover:bg-blue-700 text-white py-1 rounded"
         >
-          Añadir al Carrito
+          Añadir al carrito
         </button>
-        {showAdminButtons && isAuthenticated && (
-          <div className="flex justify-between mt-2">
+
+        {showAdminButtons && (
+          <div className="flex gap-2">
             <button
               onClick={() => onEdit(product._id)}
-              className="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded mr-2 flex-1"
+              className="flex-1 bg-green-500 hover:bg-gray-600 text-white py-1 rounded"
             >
               Editar
             </button>
             <button
               onClick={() => onDelete(product._id)}
-              className="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded flex-1"
+              className="flex-1 bg-gray-600 hover:bg-green-700 text-white py-1 rounded"
             >
               Eliminar
             </button>

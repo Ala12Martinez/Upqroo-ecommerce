@@ -32,7 +32,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/cart', cartRoutes);
 app.use('/api/upload',   uploadRoutes);       
-
+app.use('/api/upload', uploadRoutes);
 
 // Mensaje de bienvenida
 app.get('/', (req, res) => {

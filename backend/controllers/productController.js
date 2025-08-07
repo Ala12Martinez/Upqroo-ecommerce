@@ -1,41 +1,45 @@
+// backend/controllers/productController.js
 const Product = require('../models/Product');
 
-// @desc    Obtener todos los productos
-// @route   GET /api/products
-// @access  Public
-const getProducts = async (req, res) => {
+/* =========================================================
+   GET  /api/products
+   Obtener todos los productos
+   ========================================================= */
+const getProducts = async (_req, res) => {
   try {
     const products = await Product.find({});
-    res.json(products);
+    return res.json(products);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    return res.status(500).json({ message: error.message });
   }
 };
 
-// @desc    Obtener un producto por ID
-// @route   GET /api/products/:id
-// @access  Public
+/* =========================================================
+   GET  /api/products/:id
+   Obtener un producto por ID
+   ========================================================= */
 const getProductById = async (req, res) => {
   try {
     const product = await Product.findById(req.params.id);
-    if (product) {
-      res.json(product);
-    } else {
-      res.status(404).json({ message: 'Producto no encontrado' });
-    }
+    if (!product)
+      return res.status(404).json({ message: 'Producto no encontrado' });
+    return res.json(product);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    return res.status(500).json({ message: error.message });
   }
 };
 
-// @desc    Crear un nuevo producto
-// @route   POST /api/products
-// @access  Private (solo usuarios autenticados)
+/* =========================================================
+   POST /api/products
+   Crear un nuevo producto (videoUrl opcional)
+   ========================================================= */
 const createProduct = async (req, res) => {
-  const { name, description, price, stock, imageUrl } = req.body;
+  const { name, description, price, stock, imageUrl, videoUrl = '' } = req.body;
 
   if (!name || !description || !price || !stock) {
-    return res.status(400).json({ message: 'Por favor, rellena todos los campos requeridos.' });
+    return res
+      .status(400)
+      .json({ message: 'Por favor, rellena todos los campos requeridos.' });
   }
 
   try {
@@ -45,55 +49,56 @@ const createProduct = async (req, res) => {
       price,
       stock,
       imageUrl,
+      videoUrl, // queda vacío si no envías nada
     });
-    const createdProduct = await product.save();
-    res.status(201).json(createdProduct);
+
+    const created = await product.save();
+    return res.status(201).json(created);
   } catch (error) {
-    res.status(400).json({ message: error.message });
+    return res.status(400).json({ message: error.message });
   }
 };
 
-// @desc    Actualizar un producto existente
-// @route   PUT /api/products/:id
-// @access  Private (solo usuarios autenticados)
+/* =========================================================
+   PUT /api/products/:id
+   Actualizar un producto existente
+   ========================================================= */
 const updateProduct = async (req, res) => {
-  const { name, description, price, stock, imageUrl } = req.body;
+  const { name, description, price, stock, imageUrl, videoUrl } = req.body;
 
   try {
     const product = await Product.findById(req.params.id);
+    if (!product)
+      return res.status(404).json({ message: 'Producto no encontrado' });
 
-    if (product) {
-      product.name = name || product.name;
-      product.description = description || product.description;
-      product.price = price !== undefined ? price : product.price;
-      product.stock = stock !== undefined ? stock : product.stock;
-      product.imageUrl = imageUrl || product.imageUrl;
+    product.name        = name        ?? product.name;
+    product.description = description ?? product.description;
+    product.price       = price       ?? product.price;
+    product.stock       = stock       ?? product.stock;
+    product.imageUrl    = imageUrl    || product.imageUrl;
+    product.videoUrl    = videoUrl    ?? product.videoUrl;
 
-      const updatedProduct = await product.save();
-      res.json(updatedProduct);
-    } else {
-      res.status(404).json({ message: 'Producto no encontrado' });
-    }
+    const updated = await product.save();
+    return res.json(updated);
   } catch (error) {
-    res.status(400).json({ message: error.message });
+    return res.status(400).json({ message: error.message });
   }
 };
 
-// @desc    Eliminar un producto
-// @route   DELETE /api/products/:id
-// @access  Private (solo usuarios autenticados)
+/* =========================================================
+   DELETE /api/products/:id
+   Eliminar un producto
+   ========================================================= */
 const deleteProduct = async (req, res) => {
   try {
     const product = await Product.findById(req.params.id);
+    if (!product)
+      return res.status(404).json({ message: 'Producto no encontrado' });
 
-    if (product) {
-      await Product.deleteOne({ _id: req.params.id }); // Usa deleteOne o deleteMany
-      res.json({ message: 'Producto eliminado' });
-    } else {
-      res.status(404).json({ message: 'Producto no encontrado' });
-    }
+    await Product.deleteOne({ _id: req.params.id });
+    return res.json({ message: 'Producto eliminado' });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    return res.status(500).json({ message: error.message });
   }
 };
 
